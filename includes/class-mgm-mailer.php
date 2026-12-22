@@ -48,11 +48,12 @@ class MGM_Mailer {
 			return null;
 		}
 
+		// wp_mail() separates attachment paths with newlines. Commas belong to the filename.
 		$to          = $this->to_array( isset( $atts['to'] ) ? $atts['to'] : array() );
 		$subject     = isset( $atts['subject'] ) ? (string) $atts['subject'] : '';
 		$body        = isset( $atts['message'] ) ? (string) $atts['message'] : '';
 		$headers     = $this->parse_headers( isset( $atts['headers'] ) ? $atts['headers'] : array() );
-		$attachments = $this->to_array( isset( $atts['attachments'] ) ? $atts['attachments'] : array() );
+		$attachments = $this->to_array( isset( $atts['attachments'] ) ? $atts['attachments'] : array(), "\n" );
 
 		if ( empty( $to ) ) {
 			MGM_Log::record( '', $subject, 'failed', __( 'No recipient address.', 'm365-graph-mailer' ) );
@@ -121,14 +122,15 @@ class MGM_Mailer {
 	}
 
 	/**
-	 * Normalise a comma-separated string or array into a list of addresses.
+	 * Normalise a delimited string or array into a list of non-empty values.
 	 *
-	 * @param string|array $value Raw value.
+	 * @param string|array $value     Raw value.
+	 * @param string       $separator Delimiter for string input only.
 	 * @return array
 	 */
-	private function to_array( $value ) {
+	private function to_array( $value, $separator = ',' ) {
 		if ( ! is_array( $value ) ) {
-			$value = explode( ',', (string) $value );
+			$value = explode( $separator, (string) $value );
 		}
 
 		$out = array();
